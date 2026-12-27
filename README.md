@@ -6,7 +6,8 @@
 
 | 現在想做什麼 | 從這裡進入 |
 | --- | --- |
-| 比賽前安裝引擎、測 Codex 與第一次打包 | [賽前演練](docs/ue59-jam/SETUP.md) |
+| 確認 UE 5.9、測 Codex 與第一次打包 | [賽前演練](docs/ue59-jam/SETUP.md) |
+| 用 Unreal MCP 接入 UE，試 Recraft 圖示、Hyper3D 道具和 NVIDIA Kimodo 動作 | [四工具實作指引](docs/ue59-jam/TOOLCHAIN.md) |
 | 把工作交給 AI，避免互相覆蓋資產 | [專案指引範本](docs/ue59-jam/AGENTS.template.md) |
 | 把「它說做好了」換成可重現的檢查 | [自動測試與打包](docs/ue59-jam/VERIFY.md) |
 | 記錄進度，對照單人與並行工作成效 | [實驗紀錄表](docs/ue59-jam/RUN-LOG.md) |

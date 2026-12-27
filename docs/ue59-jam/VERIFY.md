@@ -21,21 +21,40 @@
 
 ## 2　一次執行兩種檢查
 
-在 **PowerShell 7** 開新視窗，關閉該工作副本的 Editor，先存好可還原版本。將下方前三項改成本機值。例中的 `Jam.Smoke.Restart` 是佔位名稱。每次使用新目錄，不重用舊結果。預設先跑資料驗證，再跑選定的自動測試。
+### 只讀定位 UE 5.9
+
+在 **PowerShell 7** 開新視窗。第一段只讀取引擎資訊。先看 `UE59_ROOT`，未設定時才查使用者目錄與 Program Files 下的安裝。若為自訂位置或找出多份引擎，可先在這個視窗指定 `$env:UE59_ROOT = 'D:\Epic Games\UE_5.9'`，換成你信任的實際根目錄。核對輸出的版本和位置，失敗就停下來。
 
 ```powershell
-$UE = 'C:\Program Files\Epic Games\UE_5.9'
+$ErrorActionPreference = 'Stop'
+if ($env:UE59_ROOT) {
+    $Roots = @($env:UE59_ROOT)
+} else {
+    $Roots = @(
+        (Join-Path $env:USERPROFILE 'Epic Games\UE_5.9')
+        (Join-Path $env:ProgramFiles 'Epic Games\UE_5.9')
+    )
+}
+$Found = @($Roots | Sort-Object -Unique | Where-Object {
+    (Test-Path -LiteralPath (Join-Path $_ 'Engine\Build\Build.version') -PathType Leaf) -and
+    (Test-Path -LiteralPath (Join-Path $_ 'Engine\Binaries\Win64\UnrealEditor-Cmd.exe') -PathType Leaf)
+})
+if ($Found.Count -ne 1) { throw 'Set UE59_ROOT to one trusted UE 5.9 installation, then retry.' }
+$UE = $Found[0]
+$Editor = Join-Path $UE 'Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
+$v = Get-Content -LiteralPath (Join-Path $UE 'Engine\Build\Build.version') -Raw | ConvertFrom-Json
+if ($v.MajorVersion -ne 5 -or $v.MinorVersion -ne 9) { throw 'Expected UE 5.9' }
+Write-Host "UE $($v.MajorVersion).$($v.MinorVersion).$($v.PatchVersion) at $UE"
+```
+
+### 在同一視窗執行檢查
+
+先確認上段定位成功，關閉該工作副本的 Editor，存好可還原版本。修改下方 `$Project` 與 `$Expected`。例中的 `Jam.Smoke.Restart` 是佔位名稱。每次使用新目錄，不重用舊結果。預設先跑資料驗證，再跑選定的自動測試。
+
+```powershell
 $Project = 'D:\Jam\MyGame\MyGame.uproject'
 $Expected = @('Jam.Smoke.Restart')
-
-$ErrorActionPreference = 'Stop'
-$Editor = Join-Path $UE 'Engine\Binaries\Win64\UnrealEditor-Cmd.exe'
-$VersionFile = Join-Path $UE 'Engine\Build\Build.version'
-foreach ($f in @($Editor, $VersionFile, $Project)) {
-    if (-not (Test-Path -LiteralPath $f -PathType Leaf)) { throw "Missing: $f" }
-}
-$v = Get-Content -LiteralPath $VersionFile -Raw | ConvertFrom-Json
-if ($v.MajorVersion -ne 5 -or $v.MinorVersion -ne 9) { throw 'Expected UE 5.9' }
+if (-not (Test-Path -LiteralPath $Project -PathType Leaf)) { throw "Missing: $Project" }
 if (!$Expected.Count -or @($Expected | Where-Object { $_ -notmatch '^[A-Za-z0-9_./-]+$' }).Count) {
     throw 'Use simple exact test paths, or run in the editor.'
 }
@@ -102,6 +121,7 @@ Write-Host "Check the full archive at $Archive"
 | 不口頭教學，讓新玩家玩 3 分鐘 | 記錄玩家首次有效操作用時、卡住的位置與原話。沒找人就填「未盲測」 |
 | 各走一次成功與失敗路線，連續重開兩次 | 沒有重複結算、遺留計時、輸入鎖死或 UI 重疊 |
 | 測視窗縮放、音量、主要控制器和退出 | 讀得到、聽得到、能返回或關閉。若主打多人，另用實際所需客戶端加入、離開與重開 |
+| 若替換過素材，關閉製作工具後用同一個包重玩 | 按 [四工具測項](TOOLCHAIN.md) 核對 HUD、碰撞、動畫與重開。記錄未採用項，不要求玩家連線製作服務 |
 | 回下載提交版本 | 雜湊或平台版本一致，入口正確。若平台重封裝則核對版本標記並再啟動 |
 
 任一必要項失敗，保留紀錄並回到上一份實際可玩的包。人工試玩與授權由提交者確認。

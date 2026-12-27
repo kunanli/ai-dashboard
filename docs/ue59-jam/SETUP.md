@@ -8,7 +8,7 @@
 
 | 步驟 | 操作 | 通過的證據 |
 | --- | --- | --- |
-| 引擎 | 從 Epic Games Launcher 安裝 UE 5.9 正式版和 Windows 支援。記錄完整修訂版。不要在唯一副本上轉換舊專案 | `Engine/Build/Build.version` 與實際開啟的引擎版本相符 |
+| 引擎 | 先用 [引擎定位段落](VERIFY.md) 找現有 UE 5.9，確認 Windows 支援與完整修訂版。找不到時先核對 Launcher 的自訂位置。不要在唯一副本上轉換舊專案 | `Engine/Build/Build.version` 與實際開啟的引擎版本相符 |
 | 工具鏈 | 建立 Third Person 或 Blank 測試專案。Blueprint 專案先打一次包。有 C++ 或原生外掛，再確認編譯器、SDK 和 Editor target 都可建置 | 重新啟動後專案正常，沒有缺模組提示 |
 | 封裝 | 設 Game Default Map。先用 Development 打 Win64 包，測試無編輯器啟動、移動與退出。再完整演練預計提交的設定 | 封存整個打包目錄，另處解壓成功，實記首次與第二次打包耗時 |
 | 復原 | 從乾淨副本重開，確認專案設定、必要外掛、地圖、資產都在。若採用 Git LFS，確認抓回的是實際內容 | 另一份目錄能重新打包。另存 ZIP、版本識別碼與還原說明 |
@@ -22,9 +22,12 @@ UE 5.9 的 C++ 工具鏈請對照 [Epic 版本表](https://dev.epicgames.com/doc
 | 選擇 | 適合 | 上限 |
 | --- | --- | --- |
 | 先用外部 Codex 對話或 CLI | 工作單、C++、測試、編譯記錄、打包問題 | 不假定可以看見編輯器、讀懂二進位資產或操作視窗 |
+| 外部 Codex 直連 Unreal MCP（已設好時優先） | 連上本機測試工程，讀取目前場景與選取項 | [逐項核對](TOOLCHAIN.md)。先驗證實際工具和回覆，只由 00 對同一個 Editor 送出操作 |
 | 加測 Unreal Assistant ＋ Codex | 要求讀取場景、列出可用工具或查看目前選取項 | 只在拋棄式工程先試 15 分鐘。無法重現就回外部流程 |
 
 **區分兩個接點。** ACP 連接 Unreal Assistant 面板與外部 Agent。Unreal MCP 讓 Agent 呼叫目前編輯器公開的工具。能聊天不代表能存取場景。此路徑不要求先架調度伺服器。
+
+**已有 Unreal MCP 設定就先走直連。** 開一個測試工程，確認 Output Log 無監聽失敗，再從遊戲工作區開啟或重新連接 Codex。依 [四工具實作指引](TOOLCHAIN.md) 測兩次選取，通過即可略過下面的 ACP 安裝段落。已有 Codex 設定檔時，Epic 的設定產生器不會更新現有 TOML。若連接埠不一致，先核對兩端，不要刪除既有設定。
 
 ### 可選的編輯器內實驗
 
